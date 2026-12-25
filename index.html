@@ -30,10 +30,12 @@ a:hover,button:hover{background:var(--cheese)}
 small{display:block;color:var(--muted)}
 input{width:100%;accent-color:var(--rind)}
 .projects{display:block;margin-top:16px;background:var(--cheese)}
+#enter{position:fixed;inset:0;z-index:10;border:0;background:var(--ink);color:var(--card);font-size:2rem}
 </style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"></div>
+<button id="enter">Click here to enter</button>
 <main>
   <div class="pfp">P<img src="assets/pfp.jpg" alt="its me!" onerror="this.remove()"></div>
   <h1>PixelatedCheese1</h1>
@@ -78,6 +80,11 @@ play.onclick = () => (startBeat(), audio.paused)
 audio.onplay = () => play.textContent = "Pause";
 audio.onpause = () => play.textContent = "Play";
 $("vol").oninput = e => audio.volume = e.target.value;
+
+$("enter").onclick = () => {
+  $("enter").remove();
+  play.click(); // starts the music and the beat animation
+};
 
 // Beat-reactive background. Needs http(s): browsers block audio analysis on file://
 let ctx, analyser, bins, average = 0, pulse = 0;
