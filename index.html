@@ -11,8 +11,8 @@
 :root{--cheese:#ffc83d;--rind:#e8871e;--ink:#2a1d3d;--card:#fff8e7;--muted:#6d5f7d}
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;display:grid;place-items:center;padding:80px 16px 32px;color:var(--ink);font-family:PageFont,Nunito,system-ui,sans-serif;
-  background:#2a1d3d;cursor:url("assets/cursor.png") 0 0,auto}
-a,button,input{cursor:url("assets/cursor.png") 0 0,url("assets/cursor.png") 0 0,pointer!important}
+  background:#2a1d3d;cursor:url("/assets/cursor.png") 0 0,auto}
+a,button,input{cursor:url("/assets/cursor.png") 0 0,url("/assets/cursor.png") 0 0,pointer!important}
 /* checker shows until assets/background.png exists */
 #bg{position:fixed;inset:0;z-index:-1;image-rendering:pixelated;background:repeating-conic-gradient(#35264d 0 25%,#2a1d3d 0 50%) 0 0/64px 64px;animation:drift 4s linear infinite}
 @keyframes drift{to{background-position:var(--w,64px) var(--h,64px)}}
