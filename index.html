@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelatedCheese1</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:PageFont;font-weight:400;src:url("assets/font-regular.ttf")}
+@font-face{font-family:PageFont;font-weight:700;src:url("assets/font-bold.ttf")}
+:root{--cheese:#ffc83d;--rind:#e8871e;--ink:#2a1d3d;--card:#fff8e7;--muted:#6d5f7d}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:80px 16px 32px;color:var(--ink);font-family:PageFont,Nunito,system-ui,sans-serif;
+  background:#2a1d3d;cursor:url("assets/cursor.png") 0 0,auto}
+a,button,input{cursor:url("assets/cursor-pointer.png") 0 0,url("assets/cursor.png") 0 0,pointer!important}
+/* checker shows until assets/tile.png exists */
+#bg{position:fixed;inset:-64px;z-index:-1;image-rendering:pixelated;background:url("assets/tile.png") repeat,repeating-conic-gradient(#35264d 0 25%,#2a1d3d 0 50%) 0 0/64px 64px;will-change:transform}
+main{width:min(420px,100%);background:var(--card);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--rind);padding:0 24px 24px;text-align:center}
+.pfp{width:128px;height:128px;margin:-64px auto 12px;background:var(--cheese);border:4px solid var(--ink);display:grid;place-items:center;font:600 56px PageFont,"Pixelify Sans",monospace;position:relative;overflow:hidden}
+.pfp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+h1{font:600 clamp(1.6rem,8vw,2.2rem) PageFont,"Pixelify Sans",monospace;overflow-wrap:anywhere}
+.bio{margin:8px 0 16px;line-height:1.5}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+a,button{font:700 1rem PageFont,Nunito,system-ui,sans-serif;color:var(--ink);text-decoration:none;border:3px solid var(--ink);background:#fff;padding:8px 14px}
+a:hover,button:hover{background:var(--cheese)}
+:focus-visible{outline:3px solid var(--rind);outline-offset:3px}
+.box{margin-top:16px;border:3px solid var(--ink);padding:12px;display:flex;gap:12px;align-items:center;text-align:left}
+.box img{width:56px;height:56px;object-fit:cover;flex:none}
+.box div{min-width:0;flex:1;overflow-wrap:anywhere}
+small{display:block;color:var(--muted)}
+input{width:100%;accent-color:var(--rind)}
+.projects{display:block;margin-top:16px;background:var(--cheese)}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<main>
+  <div class="pfp">P<img src="assets/pfp.png" alt="PixelatedCheese1’s profile picture" onerror="this.remove()"></div>
+  <h1>PixelatedCheese1</h1>
+  <p class="bio">I tinker with operating systems and emulation, and build desktop and web tools.</p>
+  <nav id="links"></nav>
+
+  <section class="box" aria-live="polite">
+    <img id="art" alt="" hidden>
+    <div><strong id="status">Discord</strong><small id="detail">Loading status…</small></div>
+  </section>
+
+  <section class="box">
+    <button id="play">Play</button>
+    <div><strong id="song">Background music</strong><input id="vol" type="range" min="0" max="1" step="0.05" value="0.4" aria-label="Volume"></div>
+  </section>
+  <audio id="audio" src="assets/music.mp3" loop preload="none"></audio>
+
+  <a class="projects" href="projects.html">See my projects</a>
+</main>
+<script>
+// ---- EDIT THESE ----
+const DISCORD_ID = "";            // your numeric Discord user ID
+const SONG_TITLE = "Background music";
+const LINKS = {
+  GitHub: "https://github.com/YOUR_NAME",
+  YouTube: "https://youtube.com/@YOUR_NAME",
+  Discord: "https://discord.com/users/YOUR_ID"
+};
+// --------------------
+const $ = id => document.getElementById(id);
+for (const [name, url] of Object.entries(LINKS)) {
+  const a = Object.assign(document.createElement("a"), {textContent:name, href:url, target:"_blank", rel:"noopener"});
+  $("links").append(a);
+}
+
+const audio = $("audio"), play = $("play");
+$("song").textContent = SONG_TITLE;
+audio.volume = 0.4;
+play.onclick = () => (startBeat(), audio.paused)
+  ? audio.play().catch(() => $("song").textContent = "Add assets/music.mp3")
+  : audio.pause();
+audio.onplay = () => play.textContent = "Pause";
+audio.onpause = () => play.textContent = "Play";
+$("vol").oninput = e => audio.volume = e.target.value;
+
+// Beat-reactive background. Needs http(s): browsers block audio analysis on file://
+let ctx, analyser, bins, average = 0, pulse = 0;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function startBeat() {
+  if (location.protocol === "file:") return;
+  if (ctx) { ctx.resume(); return; }
+  ctx = new AudioContext();
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  analyser.smoothingTimeConstant = 0.5;
+  bins = new Uint8Array(analyser.frequencyBinCount);
+  ctx.createMediaElementSource(audio).connect(analyser);
+  analyser.connect(ctx.destination);
+  animate();
+}
+function animate() {
+  analyser.getByteFrequencyData(bins);
+  const bass = bins.slice(1, 6).reduce((t, v) => t + v, 0) / 5;  // about 40-260 Hz
+  if (!audio.paused && bass > average * 1.15 && bass > 20) pulse = 1;
+  average = average * 0.95 + bass * 0.05;
+  pulse *= 0.9;
+  $("bg").style.transform = calm.matches ? "" : `scale(${1 + pulse * 0.08})`;
+  $("bg").style.filter = calm.matches ? "" : `brightness(${1 + pulse * 0.35})`;
+  requestAnimationFrame(animate);
+}
+
+function image(a, d) {
+  if (d.spotify && a.name === "Spotify") return d.spotify.album_art_url;
+  const i = a.assets?.large_image;
+  if (!i) return "";
+  if (i.startsWith("mp:")) return "https://media.discordapp.net/" + i.slice(3);
+  return `https://cdn.discordapp.com/app-assets/${a.application_id}/${i}.png`;
+}
+
+async function presence() {
+  if (!DISCORD_ID) { $("detail").textContent = "Set DISCORD_ID to show your status."; return; }
+  try {
+    const r = await (await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_ID}`)).json();
+    if (!r.success) throw 0;
+    const d = r.data;
+    const label = {online:"Online", idle:"Idle", dnd:"Do not disturb", offline:"Offline"}[d.discord_status];
+    const a = d.activities.find(x => x.type !== 4);
+    $("status").textContent = `${d.discord_user.username} is ${label.toLowerCase()}`;
+    $("detail").textContent = a ? [a.name, a.details, a.state].filter(Boolean).join(", ") : "Not doing anything right now.";
+    const src = a ? image(a, d) : "";
+    $("art").hidden = !src;
+    if (src) $("art").src = src;
+  } catch {
+    $("detail").textContent = "Status unavailable. Check your ID and join the Lanyard server.";
+  }
+}
+presence();
+setInterval(presence, 15000);
+</script>
+</body>
+</html>
