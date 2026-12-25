@@ -13,8 +13,10 @@
 body{min-height:100vh;display:grid;place-items:center;padding:80px 16px 32px;color:var(--ink);font-family:PageFont,Nunito,system-ui,sans-serif;
   background:#2a1d3d;cursor:url("assets/cursor.png") 0 0,auto}
 a,button,input{cursor:url("assets/cursor.png") 0 0,url("assets/cursor.png") 0 0,pointer!important}
-/* checker shows until assets/tile.png exists */
-#bg{position:fixed;inset:-64px;z-index:-1;image-rendering:pixelated;background:url("assets/background.png") repeat,repeating-conic-gradient(#35264d 0 25%,#2a1d3d 0 50%) 0 0/64px 64px;will-change:transform}
+/* checker shows until assets/background.png exists */
+#bg{position:fixed;inset:0;z-index:-1;image-rendering:pixelated;background:repeating-conic-gradient(#35264d 0 25%,#2a1d3d 0 50%) 0 0/64px 64px;animation:drift 4s linear infinite}
+@keyframes drift{to{background-position:var(--w,64px) var(--h,64px)}}
+@media (prefers-reduced-motion:reduce){#bg{animation:none}}
 main{width:min(420px,100%);background:var(--card);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--rind);padding:0 24px 24px;text-align:center}
 .pfp{width:128px;height:128px;margin:-64px auto 12px;background:var(--cheese);border:4px solid var(--ink);display:grid;place-items:center;font:600 56px PageFont,"Pixelify Sans",monospace;position:relative;overflow:hidden}
 .pfp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -74,8 +76,8 @@ for (const [name, url] of Object.entries(LINKS)) {
 const audio = $("audio"), play = $("play");
 $("song").textContent = SONG_TITLE;
 audio.volume = 0.4;
-play.onclick = () => (startBeat(), audio.paused)
-  ? audio.play().catch(() => $("song").textContent = "Add assets/music.mp3")
+play.onclick = () => audio.paused
+  ? audio.play().catch(() => $("song").textContent = "Add assets/fileselect.mp3")
   : audio.pause();
 audio.onplay = () => play.textContent = "Pause";
 audio.onpause = () => play.textContent = "Play";
@@ -83,34 +85,20 @@ $("vol").oninput = e => audio.volume = e.target.value;
 
 $("enter").onclick = () => {
   $("enter").remove();
-  play.click(); // starts the music and the beat animation
+  play.click(); // starts the music
 };
 
-// Beat-reactive background. Needs http(s): browsers block audio analysis on file://
-let ctx, analyser, bins, average = 0, pulse = 0;
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-function startBeat() {
-  if (location.protocol === "file:") return;
-  if (ctx) { ctx.resume(); return; }
-  ctx = new AudioContext();
-  analyser = ctx.createAnalyser();
-  analyser.fftSize = 1024;
-  analyser.smoothingTimeConstant = 0.5;
-  bins = new Uint8Array(analyser.frequencyBinCount);
-  ctx.createMediaElementSource(audio).connect(analyser);
-  analyser.connect(ctx.destination);
-  animate();
-}
-function animate() {
-  analyser.getByteFrequencyData(bins);
-  const bass = bins.slice(1, 6).reduce((t, v) => t + v, 0) / 5;  // about 40-260 Hz
-  if (!audio.paused && bass > average * 1.15 && bass > 20) pulse = 1;
-  average = average * 0.95 + bass * 0.05;
-  pulse *= 0.9;
-  $("bg").style.transform = calm.matches ? "" : `scale(${1 + pulse * 0.08})`;
-  $("bg").style.filter = calm.matches ? "" : `brightness(${1 + pulse * 0.35})`;
-  requestAnimationFrame(animate);
-}
+// Scrolls by exactly one tile per loop, so there is no visible jump
+const tile = new Image();
+tile.onload = () => {
+  const bg = $("bg");
+  bg.style.backgroundImage = 'url("assets/background.png")';
+  bg.style.backgroundSize = "auto";
+  bg.style.setProperty("--w", tile.width + "px");
+  bg.style.setProperty("--h", tile.height + "px");
+  bg.style.animationDuration = tile.width / 16 + "s"; // smaller number = slower
+};
+tile.src = "assets/background.png";
 
 function image(a, d) {
   if (d.spotify && a.name === "Spotify") return d.spotify.album_art_url;
