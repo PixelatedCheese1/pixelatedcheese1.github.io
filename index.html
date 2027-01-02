@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:PageFont;font-weight:400;src:url("assets/mario64.ttf")}
-@font-face{font-family:PageFont;font-weight:700;src:url("assets/SuperMario256.ttf")}
+@font-face{font-family:PageFont;font-weight:700;src:url("assets/mario64.ttf")} /* Scrapped the custom font */
 :root{--cheese:#ffc83d;--rind:#e8871e;--ink:#2a1d3d;--card:#fff8e7;--muted:#6d5f7d}
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;display:grid;place-items:center;padding:80px 16px 32px;color:var(--ink);font-family:PageFont,Nunito,system-ui,sans-serif;
@@ -53,13 +53,13 @@ input{width:100%;accent-color:var(--rind)}
     <button id="play">Play</button>
     <div><strong id="song">Background music</strong><input id="vol" type="range" min="0" max="1" step="0.05" value="0.4" aria-label="Volume"></div>
   </section>
-  <audio id="audio" src="assets/fileselect.mp3" loop preload="none"></audio>
+  <audio id="audio" src="assets/sm64-file.mp3" loop preload="none"></audio>
 
-  <a class="projects" href="projects.html">See my stupid ahh projects</a>
+  <a class="projects" href="">A button that doesnt do aynthing!! WOAH</a>
 </main>
 <script>
 // ---- EDIT THESE ----
-const DISCORD_ID = "";            // your numeric Discord user ID
+const DISCORD_ID = "1386878164906545283";
 const SONG_TITLE = "File Select - Super Mario 64";
 const LINKS = {
   GitHub: "https://github.com/PixelatedCheese1",
